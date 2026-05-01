@@ -1,0 +1,40 @@
+// Discourse theme component: Flat Subcategories.
+//
+// Flattens subcategory display on the Boxes / Categories layouts:
+//   1. Subcategory pills/text use normal font-weight (400) instead of bold,
+//      so they read as secondary content rather than primary headings.
+//   2. Box / category-row titles stay bold.
+//   3. Deeply nested subcategory lists (level-3 and deeper) are hidden.
+//
+// The legacy version of this component used a `<script type="text/discourse-plugin">`
+// (deprecated) that walked the DOM with a continuous MutationObserver,
+// called `el.remove()` on the deep `.subcategories` lists, and stripped
+// the `with-subcategories` class off boxes / rows. Pure CSS reaches the
+// same visual end-state with no DOM mutation, no observer churn, no
+// re-render races, and no JS to maintain.
+
+// 1) Subcategory text — normal weight (was 600/700 by Discourse default).
+.category-boxes .subcategory-box-inner .badge-category__name,
+.category-boxes-with-subcategories .subcategory-box-inner .badge-category__name,
+.category-boxes-with-topics .subcategory-box-inner .badge-category__name,
+.category-list .subcategory-box-inner .badge-category__name,
+.categories-list .subcategory-box-inner .badge-category__name,
+.subcategory-box-inner .badge-category.--has-parent .badge-category__name {
+  font-weight: 400 !important;
+}
+
+// 2) Box / category titles stay bold (override the rule above where its
+//    selector might over-match a title rendered inside a subcategory box).
+.category-boxes .category h3 .badge-category__name,
+.category-boxes-with-subcategories .category h3 .badge-category__name {
+  font-weight: 700 !important;
+}
+
+// 3) Hide level-3+ subcategory lists. Replaces:
+//      root.querySelectorAll(".subcategory .subcategories")
+//          .forEach(el => el.remove());
+//    The element is still in the DOM (kept for Discourse's internal data
+//    flow / hydration) but is no longer rendered.
+.subcategory .subcategories {
+  display: none !important;
+}
